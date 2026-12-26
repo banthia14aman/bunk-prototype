@@ -1,5 +1,5 @@
 // State changes + the MCP call each one stands for. Tool names are from Swiggy's MCP docs (Dec 2026); responses are simulated.
-const KEY = 'bunk-demo-v1';
+const KEY = 'bunk-demo-v2';
 let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = fresh(); }
 const call = (srv, tool, note, isNew = false) => S.log.push({ srv, tool, note, isNew });
 const hot = () => score(S.week[S.day], S.votes).s >= OPEN_AT;
@@ -15,7 +15,8 @@ const ACT = {
   vote(v) { if (S.voted === v) return; const was = S.voted, w = score(S.week[S.day], S.votes).why, dir = v === 'bunk' ? 4 : -4;
     for (const [k] of w) S.votes[k] = (S.votes[k] || 0) + dir * (was ? 2 : 1); S.voted = v; },
   dish(v) { S.dish = v; },
-  join() { if (S.stage !== 'open' || S.mine) return; S.mine = { dish: S.dish }; S.n++;
+  pick(v) { if (S.stage !== 'open' || S.mine) return; S.dish = v; S.sheet = 'add'; },
+  join() { S.sheet = null; if (S.stage !== 'open' || S.mine) return; S.mine = { dish: S.dish }; S.n++;
     call('food', 'update_food_cart', `1 × ${dishOf(S).name}`); call('food', 'get_payment_options', 'UPI hold, ₹119'); call('food', 'join_pool', `student ${S.n}, price now ${rs(priceAt(S.n))}`, true); },
   leave() { if (S.stage !== 'open' || !S.mine) return; S.mine = null; S.n--; call('food', 'flush_food_cart', 'left before 6 pm, hold released'); },
   share() { S.sheet = 'share'; }, closesheet() { S.sheet = null; },
